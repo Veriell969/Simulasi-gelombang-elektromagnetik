@@ -1,0 +1,960 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorium Virtual Gelombang Elektromagnetik</title>
+
+<style>
+:root {
+    --bg:#0b1220;
+    --panel:#151f32;
+    --panel2:#202e45;
+    --blue:#42baff;
+    --text:#eaf0ff;
+    --muted:#aab8d0;
+    --red:#ff626f;
+    --green:#36d399;
+}
+*{box-sizing:border-box}
+body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:Arial,sans-serif;
+}
+header{
+    padding:30px 18px;text-align:center;
+    background:linear-gradient(130deg,#102c4b,#14213a);
+}
+header h1{color:#72ceff;margin:0 0 10px}
+header p{color:var(--muted);line-height:1.6}
+nav{
+    display:flex;justify-content:center;gap:8px;flex-wrap:wrap;
+    padding:12px;background:#101b2d;position:sticky;top:0;z-index:10;
+}
+nav button{background:#263951;padding:10px 14px}
+nav button.active{background:#087fc4}
+.container{max-width:1150px;margin:auto;padding:20px}
+.section{display:none}
+.section.active{display:block}
+.panel{
+    background:var(--panel);border:1px solid #293953;
+    border-radius:13px;padding:20px;margin-bottom:18px;
+}
+h2{font-size:20px;color:#8bd5ff;margin-top:0}
+h3{color:#8bd5ff}
+p,li{line-height:1.65}
+.muted{color:var(--muted);font-size:14px}
+canvas{
+    display:block;width:100%;height:380px;
+    background:#0d1728;border-radius:10px;
+}
+.controls{
+    display:grid;grid-template-columns:1fr 1fr;gap:20px;
+}
+label{display:block;margin:9px 0}
+input,textarea,select{
+    width:100%;padding:11px;border-radius:7px;
+    border:1px solid #40516a;background:#0d1728;color:white;
+    margin-top:6px;font:inherit;
+}
+input[type=range],input[type=checkbox],input[type=radio]{
+    width:auto;accent-color:#42baff;
+}
+input[type=range]{width:100%}
+textarea{min-height:90px;resize:vertical}
+button{
+    border:0;border-radius:8px;padding:11px 16px;
+    background:#168bd0;color:white;font-weight:bold;
+    cursor:pointer;margin:4px 2px;
+}
+button:hover{filter:brightness(1.15)}
+.secondary{background:#475569}
+.green{background:#07865d}
+.red{background:#b94755}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin:12px 0}
+.dot{
+    display:inline-block;width:11px;height:11px;
+    border-radius:50%;margin-right:5px;
+}
+.grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+}
+.data-card{
+    background:var(--panel2);padding:16px;border-radius:10px;
+    text-align:center;
+}
+.data-card span{display:block;color:var(--muted);font-size:13px}
+.data-card strong{display:block;color:var(--blue);font-size:21px;margin-top:9px}
+.formula{text-align:center;font-size:25px;color:#72ceff;padding:15px}
+table{
+    width:100%;border-collapse:collapse;min-width:650px;
+    font-size:14px;
+}
+th,td{
+    padding:11px;border:1px solid #394b63;text-align:center;
+}
+th{background:#203550;color:#8bd5ff}
+.table-wrap{overflow-x:auto}
+fieldset{
+    border:1px solid #394b63;border-radius:9px;
+    margin:15px 0;padding:15px;
+}
+legend{color:#8bd5ff;font-weight:bold;padding:0 8px}
+.question{
+    background:#202e45;padding:15px;border-radius:9px;margin:13px 0;
+}
+.question label{display:flex;align-items:flex-start;gap:9px}
+.question input{width:auto;margin-top:4px}
+.result{
+    padding:15px;background:#102c36;border-radius:9px;
+    margin-top:15px;display:none;
+}
+.notice{
+    background:#192b42;border-left:4px solid #42baff;
+    padding:12px;border-radius:5px;color:#c7d8ed;
+}
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:700px){
+    .container{padding:12px}
+    .controls,.grid{grid-template-columns:1fr}
+    canvas{height:330px}
+    header h1{font-size:22px}
+    nav{position:static}
+}
+@media print{
+    body{background:white;color:black}
+    header,nav,.no-print,button{display:none!important}
+    .container{max-width:100%;padding:0}
+    .section{display:block!important;page-break-before:always}
+    .panel{background:white;color:black;border:1px solid #999}
+    h2,h3,.muted,.small{color:black}
+    input,textarea,select{color:black;background:white;border:1px solid #aaa}
+    th{background:#ddd;color:black}
+    td,th{border:1px solid #777}
+    .data-card{background:#eee;color:black}
+    .data-card strong{color:black}
+    .formula{color:black}
+    canvas{background:white;border:1px solid #aaa}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>LABORATORIUM VIRTUAL FISIKA</h1>
+    <p>SIMULASI GELOMBANG ELEKTROMAGNETIK</p>
+    <p>Media pembelajaran dan praktikum virtual fisika untuk siswa SMA</p>
+</header>
+
+<nav class="no-print">
+    <button class="active" onclick="showSection('simulasi',this)">Simulasi</button>
+    <button onclick="showSection('praktikum',this)">Tabel Praktikum</button>
+    <button onclick="showSection('lkpd',this)">LKPD</button>
+    <button onclick="showSection('evaluasi',this)">Evaluasi</button>
+</nav>
+
+<div class="container">
+
+<!-- SIMULASI -->
+<section id="simulasi" class="section active">
+
+<div class="panel">
+<h2>1. Visualisasi Gelombang Elektromagnetik</h2>
+<p class="muted">Amati perubahan medan listrik dan medan magnet ketika gelombang merambat.</p>
+
+<div class="legend">
+<span><i class="dot" style="background:#ff626f"></i>Medan listrik (E)</span>
+<span><i class="dot" style="background:#42baff"></i>Medan magnet (B)</span>
+</div>
+
+<canvas id="waveCanvas"></canvas>
+
+<div class="controls">
+<div>
+<label><input type="checkbox" id="showE" checked> Tampilkan medan listrik</label>
+<label><input type="checkbox" id="showB" checked> Tampilkan medan magnet</label>
+</div>
+<div class="buttons">
+<button id="playBtn">⏸ Pause</button>
+<button class="secondary" id="resetBtn">↻ Reset</button>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>2. Pengaturan Parameter Gelombang</h2>
+
+<div class="controls">
+<div>
+<label>Frekuensi: <strong id="freqText">1 GHz</strong></label>
+<input type="range" id="frequency" min="0.5" max="5" step="0.1" value="1">
+<p class="muted">Rentang frekuensi 0,5–5 GHz.</p>
+</div>
+<div>
+<label>Amplitudo visual: <strong id="ampText">1,0</strong></label>
+<input type="range" id="amplitude" min="0.2" max="1.5" step="0.1" value="1">
+<p class="muted">Mengatur besar simpangan visual.</p>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>3. Data Gelombang Real-Time</h2>
+<div class="grid">
+<div class="data-card"><span>Frekuensi</span><strong id="freqResult">1 GHz</strong></div>
+<div class="data-card"><span>Panjang gelombang</span><strong id="lambdaResult">29,98 cm</strong></div>
+<div class="data-card"><span>Periode</span><strong id="periodResult">1 ns</strong></div>
+<div class="data-card"><span>Cepat rambat</span><strong>3 × 10⁸ m/s</strong></div>
+<div class="data-card"><span>Jumlah gelombang visual</span><strong id="cycleResult">4,0</strong></div>
+<div class="data-card"><span>Karakteristik</span><strong>E ⟂ B</strong></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>4. Dasar Teori</h2>
+<div class="formula">c = f × λ</div>
+<p>
+Gelombang elektromagnetik adalah gelombang transversal yang terdiri
+dari medan listrik dan medan magnet yang berosilasi secara bersamaan.
+Kedua medan saling tegak lurus dan tegak lurus terhadap arah rambat.
+</p>
+<p>
+Dalam ruang hampa, cepat rambat gelombang elektromagnetik adalah
+sekitar 3 × 10⁸ m/s.
+</p>
+<div class="notice">
+Jika frekuensi semakin besar, panjang gelombang semakin kecil,
+dengan asumsi cepat rambat tetap.
+</div>
+</div>
+
+</section>
+
+<!-- TABEL PRAKTIKUM -->
+<section id="praktikum" class="section">
+
+<div class="panel">
+<h2>1. Tabel Pengamatan Praktikum</h2>
+<p>Atur frekuensi pada menu simulasi, lalu tekan tombol Tambahkan Data untuk merekam hasil pengamatan.</p>
+
+<div class="grid">
+<div class="data-card">
+<span>Frekuensi saat ini</span>
+<strong id="tableFreq">1 GHz</strong>
+</div>
+<div class="data-card">
+<span>Panjang gelombang</span>
+<strong id="tableLambda">29,98 cm</strong>
+</div>
+<div class="data-card">
+<span>Periode</span>
+<strong id="tablePeriod">1 ns</strong>
+</div>
+</div>
+
+<div class="buttons no-print">
+<button onclick="addData()">+ Tambahkan Data</button>
+<button class="secondary" onclick="clearData()">Hapus Tabel</button>
+<button class="green" onclick="downloadCSV()">Unduh CSV</button>
+</div>
+
+<div class="table-wrap">
+<table id="experimentTable">
+<thead>
+<tr>
+<th>No.</th>
+<th>Frekuensi (GHz)</th>
+<th>Panjang Gelombang (m)</th>
+<th>Panjang Gelombang (cm)</th>
+<th>Periode (ns)</th>
+<th>Cepat Rambat (m/s)</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+<tr><td colspan="6">Belum ada data. Silakan lakukan pengamatan.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<h2>2. Grafik Hubungan Frekuensi dan Panjang Gelombang</h2>
+<canvas id="chartCanvas" style="height:300px"></canvas>
+<p class="muted">Grafik diperbarui otomatis berdasarkan data yang sudah direkam.</p>
+</div>
+
+<div class="panel">
+<h2>3. Analisis Hasil Pengamatan</h2>
+<p>Perhatikan data yang telah kamu kumpulkan, kemudian jawab pertanyaan berikut.</p>
+
+<label>1. Bagaimana perubahan panjang gelombang ketika frekuensi meningkat?</label>
+<textarea id="analysis1" placeholder="Tuliskan hasil pengamatanmu..."></textarea>
+
+<label>2. Bagaimana hubungan antara frekuensi dan panjang gelombang?</label>
+<textarea id="analysis2" placeholder="Tuliskan hasil pengamatanmu..."></textarea>
+
+<label>3. Apakah cepat rambat gelombang berubah ketika frekuensi diubah?</label>
+<textarea id="analysis3" placeholder="Tuliskan hasil pengamatanmu..."></textarea>
+</div>
+
+</section>
+
+<!-- LKPD -->
+<section id="lkpd" class="section">
+
+<div class="panel">
+<h2>LEMBAR KERJA PESERTA DIDIK (LKPD)</h2>
+<h3>Materi: Gelombang Elektromagnetik</h3>
+
+<p><strong>A. Identitas Peserta Didik</strong></p>
+
+<div class="controls">
+<div>
+<label>Nama lengkap</label>
+<input id="studentName" placeholder="Masukkan nama">
+</div>
+<div>
+<label>Kelas</label>
+<input id="studentClass" placeholder="Contoh: XII IPA 1">
+</div>
+<div>
+<label>Kelompok</label>
+<input id="studentGroup" placeholder="Nomor kelompok">
+</div>
+<div>
+<label>Tanggal praktikum</label>
+<input id="studentDate" type="date">
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>B. Tujuan Praktikum</h3>
+<ol>
+<li>Mengidentifikasi karakteristik medan listrik dan medan magnet pada gelombang elektromagnetik.</li>
+<li>Menjelaskan hubungan antara frekuensi dan panjang gelombang.</li>
+<li>Menghitung panjang gelombang berdasarkan frekuensi.</li>
+<li>Menganalisis hasil percobaan menggunakan persamaan gelombang elektromagnetik.</li>
+</ol>
+</div>
+
+<div class="panel">
+<h3>C. Dasar Teori</h3>
+<p>
+Gelombang elektromagnetik merupakan gelombang yang dapat merambat
+tanpa memerlukan medium. Gelombang ini terdiri dari medan listrik
+dan medan magnet yang berubah secara periodik.
+</p>
+<p>
+Kedua medan memiliki arah getaran yang saling tegak lurus.
+Hubungan antara cepat rambat, frekuensi, dan panjang gelombang
+dinyatakan dengan:
+</p>
+<div class="formula">c = f × λ</div>
+<p>Keterangan:</p>
+<ul>
+<li>c = cepat rambat gelombang (m/s)</li>
+<li>f = frekuensi (Hz)</li>
+<li>λ = panjang gelombang (m)</li>
+</ul>
+</div>
+
+<div class="panel">
+<h3>D. Rumusan Masalah</h3>
+<p>Jawablah sebelum memulai praktikum.</p>
+
+<label>1. Bagaimana karakteristik medan listrik dan medan magnet pada gelombang elektromagnetik?</label>
+<textarea id="problem1" placeholder="Jawaban..."></textarea>
+
+<label>2. Bagaimana pengaruh perubahan frekuensi terhadap panjang gelombang?</label>
+<textarea id="problem2" placeholder="Jawaban..."></textarea>
+</div>
+
+<div class="panel">
+<h3>E. Hipotesis</h3>
+<p>Buat dugaan sementara berdasarkan teori yang telah dipelajari.</p>
+<textarea id="hypothesis" placeholder="Tuliskan hipotesis kamu di sini..."></textarea>
+</div>
+
+<div class="panel">
+<h3>F. Alat dan Bahan</h3>
+<ul>
+<li>Laptop atau komputer/ponsel.</li>
+<li>Browser untuk menjalankan simulasi.</li>
+<li>Website laboratorium virtual gelombang elektromagnetik.</li>
+<li>LKPD sebagai lembar pencatatan hasil pengamatan.</li>
+</ul>
+</div>
+
+<div class="panel">
+<h3>G. Langkah Kerja</h3>
+<ol>
+<li>Buka menu Simulasi pada laboratorium virtual.</li>
+<li>Jalankan animasi gelombang elektromagnetik.</li>
+<li>Amati pola medan listrik dan medan magnet.</li>
+<li>Atur frekuensi pada nilai 0,5 GHz.</li>
+<li>Catat nilai panjang gelombang dan periode.</li>
+<li>Ulangi pengamatan untuk frekuensi 1, 2, 3, 4, dan 5 GHz.</li>
+<li>Masukkan seluruh hasil pengamatan ke tabel praktikum.</li>
+<li>Analisis hubungan antara frekuensi dan panjang gelombang.</li>
+</ol>
+</div>
+
+<div class="panel">
+<h3>H. Hasil Pengamatan</h3>
+<p>Data pengamatan yang telah direkam pada menu Tabel Praktikum akan digunakan sebagai hasil praktikum.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Frekuensi (GHz)</th>
+<th>Panjang Gelombang (cm)</th>
+<th>Periode (ns)</th>
+</tr>
+</thead>
+<tbody id="lkpdTableBody">
+<tr><td colspan="4">Belum ada data pengamatan.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<h3>I. Pertanyaan Analisis</h3>
+
+<label>1. Apa yang terjadi pada medan listrik dan medan magnet ketika gelombang merambat?</label>
+<textarea id="answer1" placeholder="Jawaban..."></textarea>
+
+<label>2. Mengapa panjang gelombang semakin kecil ketika frekuensi meningkat?</label>
+<textarea id="answer2" placeholder="Jawaban..."></textarea>
+
+<label>3. Hitung panjang gelombang ketika frekuensi sebesar 2 GHz.</label>
+<textarea id="answer3" placeholder="Tuliskan perhitungan beserta satuannya..."></textarea>
+
+<label>4. Bagaimana hubungan antara cepat rambat, frekuensi, dan panjang gelombang?</label>
+<textarea id="answer4" placeholder="Jawaban..."></textarea>
+</div>
+
+<div class="panel">
+<h3>J. Kesimpulan</h3>
+<p>Tuliskan kesimpulan berdasarkan hasil pengamatan dan analisis.</p>
+<textarea id="conclusion" style="min-height:130px" placeholder="Tuliskan kesimpulan praktikum..."></textarea>
+</div>
+
+<div class="panel no-print">
+<h3>K. Simpan LKPD</h3>
+<p class="muted">Isi identitas dan jawaban, kemudian gunakan tombol cetak untuk menyimpan LKPD dalam bentuk PDF.</p>
+<button onclick="printLKPD()">Cetak / Simpan LKPD PDF</button>
+</div>
+
+</section>
+
+<!-- EVALUASI -->
+<section id="evaluasi" class="section">
+
+<div class="panel">
+<h2>Evaluasi Pembelajaran</h2>
+<p>Jawablah pertanyaan berikut untuk mengukur pemahamanmu tentang gelombang elektromagnetik.</p>
+<p class="muted">Pilih satu jawaban yang paling tepat pada setiap soal.</p>
+</div>
+
+<form id="quizForm">
+
+<div class="panel">
+<div class="question">
+<strong>1. Gelombang elektromagnetik terdiri atas dua medan utama, yaitu...</strong>
+<label><input type="radio" name="q1" value="a"> A. Medan gravitasi dan medan listrik</label>
+<label><input type="radio" name="q1" value="b"> B. Medan listrik dan medan magnet</label>
+<label><input type="radio" name="q1" value="c"> C. Medan bunyi dan medan magnet</label>
+<label><input type="radio" name="q1" value="d"> D. Medan suhu dan medan listrik</label>
+</div>
+
+<div class="question">
+<strong>2. Arah medan listrik dan medan magnet pada gelombang elektromagnetik adalah...</strong>
+<label><input type="radio" name="q2" value="a"> A. Sejajar</label>
+<label><input type="radio" name="q2" value="b"> B. Berlawanan arah</label>
+<label><input type="radio" name="q2" value="c"> C. Saling tegak lurus</label>
+<label><input type="radio" name="q2" value="d"> D. Tidak memiliki hubungan</label>
+</div>
+
+<div class="question">
+<strong>3. Persamaan hubungan cepat rambat, frekuensi, dan panjang gelombang adalah...</strong>
+<label><input type="radio" name="q3" value="a"> A. c = f × λ</label>
+<label><input type="radio" name="q3" value="b"> B. c = f / λ</label>
+<label><input type="radio" name="q3" value="c"> C. c = λ / f</label>
+<label><input type="radio" name="q3" value="d"> D. c = f + λ</label>
+</div>
+
+<div class="question">
+<strong>4. Jika frekuensi gelombang meningkat sementara cepat rambat tetap, panjang gelombang akan...</strong>
+<label><input type="radio" name="q4" value="a"> A. Meningkat</label>
+<label><input type="radio" name="q4" value="b"> B. Menurun</label>
+<label><input type="radio" name="q4" value="c"> C. Tetap</label>
+<label><input type="radio" name="q4" value="d"> D. Menjadi nol</label>
+</div>
+
+<div class="question">
+<strong>5. Cepat rambat gelombang elektromagnetik di ruang hampa adalah sekitar...</strong>
+<label><input type="radio" name="q5" value="a"> A. 3 × 10⁴ m/s</label>
+<label><input type="radio" name="q5" value="b"> B. 3 × 10⁶ m/s</label>
+<label><input type="radio" name="q5" value="c"> C. 3 × 10⁸ m/s</label>
+<label><input type="radio" name="q5" value="d"> D. 3 × 10¹⁰ m/s</label>
+</div>
+
+<div class="question">
+<strong>6. Sebuah gelombang memiliki frekuensi 2 GHz. Panjang gelombangnya di ruang hampa adalah...</strong>
+<label><input type="radio" name="q6" value="a"> A. 1,5 m</label>
+<label><input type="radio" name="q6" value="b"> B. 0,15 m</label>
+<label><input type="radio" name="q6" value="c"> C. 15 m</label>
+<label><input type="radio" name="q6" value="d"> D. 150 m</label>
+</div>
+
+<div class="question">
+<strong>7. Gelombang elektromagnetik dapat merambat di ruang hampa karena...</strong>
+<label><input type="radio" name="q7" value="a"> A. Memerlukan udara</label>
+<label><input type="radio" name="q7" value="b"> B. Memerlukan air</label>
+<label><input type="radio" name="q7" value="c"> C. Tidak memerlukan medium material</label>
+<label><input type="radio" name="q7" value="d"> D. Memerlukan benda padat</label>
+</div>
+
+<div class="question">
+<strong>8. Jika frekuensi gelombang menjadi dua kali semula, panjang gelombang akan menjadi...</strong>
+<label><input type="radio" name="q8" value="a"> A. Dua kali semula</label>
+<label><input type="radio" name="q8" value="b"> B. Setengah kali semula</label>
+<label><input type="radio" name="q8" value="c"> C. Empat kali semula</label>
+<label><input type="radio" name="q8" value="d"> D. Tetap</label>
+</div>
+
+<div class="question">
+<strong>9. Periode gelombang merupakan...</strong>
+<label><input type="radio" name="q9" value="a"> A. Waktu untuk satu getaran penuh</label>
+<label><input type="radio" name="q9" value="b"> B. Jumlah panjang gelombang</label>
+<label><input type="radio" name="q9" value="c"> C. Kecepatan gelombang</label>
+<label><input type="radio" name="q9" value="d"> D. Besar amplitudo gelombang</label>
+</div>
+
+<div class="question">
+<strong>10. Hubungan frekuensi dan panjang gelombang pada medium yang sama adalah...</strong>
+<label><input type="radio" name="q10" value="a"> A. Berbanding lurus</label>
+<label><input type="radio" name="q10" value="b"> B. Berbanding terbalik</label>
+<label><input type="radio" name="q10" value="c"> C. Tidak berhubungan</label>
+<label><input type="radio" name="q10" value="d"> D. Selalu sama nilainya</label>
+</div>
+
+<div class="buttons no-print">
+<button type="button" onclick="checkQuiz()">Periksa Jawaban</button>
+<button type="reset" class="secondary" onclick="resetQuiz()">Ulangi Evaluasi</button>
+</div>
+
+</div>
+</form>
+
+<div class="panel result" id="quizResult">
+<h2>Hasil Evaluasi</h2>
+<div class="data-card">
+<span>Nilai kamu</span>
+<strong id="score">0</strong>
+</div>
+<p id="feedback"></p>
+<div id="answerReview"></div>
+</div>
+
+</section>
+
+<footer class="muted" style="text-align:center;padding:20px">
+Laboratorium Virtual Fisika | Media Pembelajaran Gelombang Elektromagnetik
+</footer>
+
+</div>
+
+<script>
+// NAVIGASI
+function showSection(id,button){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    if(id==='praktikum') drawChart();
+}
+
+// SIMULASI
+const canvas=document.getElementById('waveCanvas');
+const ctx=canvas.getContext('2d');
+const frequency=document.getElementById('frequency');
+const amplitude=document.getElementById('amplitude');
+const showE=document.getElementById('showE');
+const showB=document.getElementById('showB');
+const C=299792458;
+const DISPLAY_LENGTH=1.2;
+
+let running=true;
+let animationTime=0;
+let previousTime=0;
+let records=[];
+
+function resizeCanvas(){
+    const rect=canvas.getBoundingClientRect();
+    const dpr=window.devicePixelRatio||1;
+    canvas.width=rect.width*dpr;
+    canvas.height=rect.height*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function getParameters(){
+    const fGHz=Number(frequency.value);
+    const f=fGHz*1e9;
+    return {
+        fGHz,
+        wavelength:C/f,
+        period:1/f,
+        cycles:DISPLAY_LENGTH/(C/f),
+        amp:Number(amplitude.value)
+    };
+}
+
+function fmt(value,digits=2){
+    return value.toFixed(digits).replace('.',',');
+}
+
+function updateData(){
+    const p=getParameters();
+    document.getElementById('freqText').textContent=p.fGHz.toFixed(1)+' GHz';
+    document.getElementById('ampText').textContent=fmt(p.amp,1);
+
+    document.getElementById('freqResult').textContent=p.fGHz.toFixed(1)+' GHz';
+    document.getElementById('lambdaResult').textContent=fmt(p.wavelength*100)+' cm';
+    document.getElementById('periodResult').textContent=fmt(p.period*1e9)+' ns';
+    document.getElementById('cycleResult').textContent=p.cycles.toFixed(1);
+
+    document.getElementById('tableFreq').textContent=p.fGHz.toFixed(1)+' GHz';
+    document.getElementById('tableLambda').textContent=fmt(p.wavelength*100)+' cm';
+    document.getElementById('tablePeriod').textContent=fmt(p.period*1e9)+' ns';
+
+    drawWave();
+}
+
+function drawWave(){
+    const w=canvas.clientWidth;
+    const h=canvas.clientHeight;
+    if(!w||!h)return;
+
+    const p=getParameters();
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle='#0d1728';
+    ctx.fillRect(0,0,w,h);
+
+    const left=45,right=w-15;
+    const width=right-left;
+    const centerE=h*.28;
+    const centerB=h*.70;
+    const scale=Math.min(h*.12,60)*p.amp;
+
+    ctx.strokeStyle='#263950';
+    ctx.lineWidth=1;
+
+    for(let i=0;i<=8;i++){
+        const x=left+width*i/8;
+        ctx.beginPath();
+        ctx.moveTo(x,35);
+        ctx.lineTo(x,h-25);
+        ctx.stroke();
+    }
+
+    [centerE,centerB].forEach(y=>{
+        ctx.beginPath();
+        ctx.moveTo(left,y);
+        ctx.lineTo(right,y);
+        ctx.strokeStyle='#718198';
+        ctx.stroke();
+    });
+
+    ctx.font='bold 12px Arial';
+    ctx.fillStyle='#ff737d';
+    ctx.fillText('MEDAN LISTRIK (E)',left,22);
+    ctx.fillStyle='#42baff';
+    ctx.fillText('MEDAN MAGNET (B)',left,centerB-h*.17);
+
+    const phase=animationTime*2*Math.PI*(.35+p.fGHz*.18);
+
+    function field(center,color){
+        ctx.beginPath();
+        for(let px=0;px<=width;px++){
+            const x=px/width*DISPLAY_LENGTH;
+            const angle=2*Math.PI*x/p.wavelength-phase;
+            const y=center-scale*Math.sin(angle);
+            if(px===0)ctx.moveTo(left+px,y);
+            else ctx.lineTo(left+px,y);
+        }
+        ctx.strokeStyle=color;
+        ctx.lineWidth=2.8;
+        ctx.stroke();
+    }
+
+    if(showE.checked)field(centerE,'#ff626f');
+    if(showB.checked)field(centerB,'#42baff');
+
+    ctx.fillStyle='#aab8d0';
+    ctx.font='11px Arial';
+    ctx.fillText('Arah rambat (x) →',right-125,h-7);
+}
+
+function animate(timestamp){
+    if(!previousTime)previousTime=timestamp;
+    const delta=Math.min((timestamp-previousTime)/1000,.05);
+    previousTime=timestamp;
+    if(running)animationTime+=delta;
+    drawWave();
+    requestAnimationFrame(animate);
+}
+
+frequency.addEventListener('input',updateData);
+amplitude.addEventListener('input',updateData);
+showE.addEventListener('change',drawWave);
+showB.addEventListener('change',drawWave);
+
+document.getElementById('playBtn').onclick=function(){
+    running=!running;
+    this.textContent=running?'⏸ Pause':'▶ Play';
+};
+
+document.getElementById('resetBtn').onclick=function(){
+    frequency.value=1;
+    amplitude.value=1;
+    animationTime=0;
+    updateData();
+};
+
+window.addEventListener('resize',()=>{
+    resizeCanvas();
+    drawWave();
+});
+
+// TABEL PRAKTIKUM
+function addData(){
+    const p=getParameters();
+    records.push({
+        f:p.fGHz,
+        wavelength:p.wavelength,
+        period:p.period,
+        c:C
+    });
+    renderTable();
+}
+
+function renderTable(){
+    const body=document.getElementById('tableBody');
+    const lkpd=document.getElementById('lkpdTableBody');
+
+    if(records.length===0){
+        body.innerHTML='<tr><td colspan="6">Belum ada data pengamatan.</td></tr>';
+        lkpd.innerHTML='<tr><td colspan="4">Belum ada data pengamatan.</td></tr>';
+        drawChart();
+        return;
+    }
+
+    body.innerHTML='';
+    lkpd.innerHTML='';
+
+    records.forEach((r,i)=>{
+        const tr=document.createElement('tr');
+        [
+            i+1,
+            r.f.toFixed(1),
+            r.wavelength.toFixed(4),
+            (r.wavelength*100).toFixed(2),
+            (r.period*1e9).toFixed(2),
+            r.c.toExponential(3)
+        ].forEach(v=>{
+            const td=document.createElement('td');
+            td.textContent=v;
+            tr.appendChild(td);
+        });
+        body.appendChild(tr);
+
+        const row=document.createElement('tr');
+        [i+1,r.f.toFixed(1),(r.wavelength*100).toFixed(2),
+        (r.period*1e9).toFixed(2)].forEach(v=>{
+            const td=document.createElement('td');
+            td.textContent=v;
+            row.appendChild(td);
+        });
+        lkpd.appendChild(row);
+    });
+    drawChart();
+}
+
+function clearData(){
+    if(!confirm('Hapus seluruh data pengamatan?'))return;
+    records=[];
+    renderTable();
+}
+
+function downloadCSV(){
+    if(!records.length){
+        alert('Belum ada data untuk diunduh.');
+        return;
+    }
+
+    const rows=[
+        ['No','Frekuensi (GHz)','Panjang gelombang (m)',
+        'Panjang gelombang (cm)','Periode (ns)','Cepat rambat (m/s)']
+    ];
+
+    records.forEach((r,i)=>{
+        rows.push([
+            i+1,r.f,r.wavelength,r.wavelength*100,
+            r.period*1e9,r.c
+        ]);
+    });
+
+    const csv=rows.map(row=>row.join(';')).join('\n');
+    const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='hasil-praktikum-gelombang.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// GRAFIK
+function drawChart(){
+    const chart=document.getElementById('chartCanvas');
+    const c=chart.getContext('2d');
+    const w=chart.clientWidth,h=chart.clientHeight;
+    const dpr=window.devicePixelRatio||1;
+    chart.width=w*dpr;
+    chart.height=h*dpr;
+    c.setTransform(dpr,0,0,dpr,0,0);
+    c.fillStyle='#0d1728';
+    c.fillRect(0,0,w,h);
+
+    const left=48,right=w-15,top=20,bottom=h-42;
+    const maxF=5,maxL=60;
+
+    c.strokeStyle='#52657e';
+    c.beginPath();
+    c.moveTo(left,top);
+    c.lineTo(left,bottom);
+    c.lineTo(right,bottom);
+    c.stroke();
+
+    c.fillStyle='#aab8d0';
+    c.font='11px Arial';
+    c.fillText('λ (cm)',5,15);
+    c.fillText('Frekuensi (GHz) →',right-115,h-8);
+
+    for(let i=0;i<=5;i++){
+        const x=left+(right-left)*i/5;
+        const y=bottom-(bottom-top)*i/5;
+        c.strokeStyle='#25364c';
+        c.beginPath();
+        c.moveTo(x,top);
+        c.lineTo(x,bottom);
+        c.moveTo(left,y);
+        c.lineTo(right,y);
+        c.stroke();
+        c.fillStyle='#aab8d0';
+        c.fillText(String(i),x-3,bottom+16);
+        c.fillText(String(i*12),left-30,y+4);
+    }
+
+    if(!records.length){
+        c.fillStyle='#aab8d0';
+        c.fillText('Tambahkan data untuk menampilkan grafik',left+10,h/2);
+        return;
+    }
+
+    c.strokeStyle='#42baff';
+    c.lineWidth=2;
+    c.beginPath();
+
+    records.forEach((r,i)=>{
+        const x=left+(r.f/maxF)*(right-left);
+        const y=bottom-(r.wavelength*100/maxL)*(bottom-top);
+        if(i===0)c.moveTo(x,y);
+        else c.lineTo(x,y);
+    });
+    c.stroke();
+
+    records.forEach(r=>{
+        const x=left+(r.f/maxF)*(right-left);
+        const y=bottom-(r.wavelength*100/maxL)*(bottom-top);
+        c.beginPath();
+        c.arc(x,y,4,0,Math.PI*2);
+        c.fillStyle='#ff737d';
+        c.fill();
+    });
+}
+
+// EVALUASI
+const answers={
+    q1:'b',q2:'c',q3:'a',q4:'b',q5:'c',
+    q6:'b',q7:'c',q8:'b',q9:'a',q10:'b'
+};
+
+function checkQuiz(){
+    let score=0;
+    let answered=0;
+    let review='';
+
+    for(let i=1;i<=10;i++){
+        const selected=document.querySelector('input[name="q'+i+'"]:checked');
+        if(selected){
+            answered++;
+            if(selected.value===answers['q'+i]){
+                score+=10;
+                review+='<p>Soal '+i+': <span style="color:#36d399">Benar ✓</span></p>';
+            }else{
+                review+='<p>Soal '+i+': <span style="color:#ff737d">Belum tepat. Jawaban: '+answers['q'+i].toUpperCase()+'</span></p>';
+            }
+        }else{
+            review+='<p>Soal '+i+': <span style="color:#ffb86b">Belum dijawab</span></p>';
+        }
+    }
+
+    const result=document.getElementById('quizResult');
+    result.style.display='block';
+
+    document.getElementById('score').textContent=score;
+    document.getElementById('feedback').textContent=
+        'Kamu menjawab '+answered+' dari 10 soal. '+
+        (score>=80?'Sangat baik! Pertahankan pemahamanmu.':
+        score>=60?'Cukup baik. Pelajari kembali materi yang belum dikuasai.':
+        'Ayo pelajari kembali materi dan coba lagi.');
+
+    document.getElementById('answerReview').innerHTML=review;
+    result.scrollIntoView({behavior:'smooth'});
+}
+
+function resetQuiz(){
+    document.getElementById('quizResult').style.display='none';
+}
+
+// CETAK LKPD
+function printLKPD(){
+    const name=document.getElementById('studentName').value;
+    if(!name.trim()){
+        alert('Silakan isi nama peserta didik terlebih dahulu.');
+        return;
+    }
+    showPrintSections();
+}
+
+function showPrintSections(){
+    window.print();
+}
+
+// INISIALISASI
+resizeCanvas();
+updateData();
+renderTable();
+animate(0);
+
+</script>
+</body>
+</html>
